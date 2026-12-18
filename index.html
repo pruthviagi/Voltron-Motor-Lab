@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Does a 1-Phase Motor Start? | Interactive 3D Lab Notebook</title>
+  <meta name="description" content="Interactive 3D lab notebook demonstrating single-phase induction motor starting methods: double revolving field theory, split phase, capacitor start, and shaded pole." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="notebook-page">
+    <!-- TOP INSTITUTIONAL HEADER (Poster Top Banner) -->
+    <header class="college-header">
+      <div class="college-top-row">
+        <div class="college-brand">
+          <div class="college-seal" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="24" cy="24" r="20" />
+              <circle cx="24" cy="24" r="14" stroke-dasharray="3 3" />
+              <path d="M16 26 L22 14 L22 23 L32 21 L24 35 L25 26 Z" fill="currentColor" fill-opacity="0.16" />
+            </svg>
+          </div>
+          <div class="college-titles">
+            <p class="college-name">1-PHASE INDUCTION MOTORS</p>
+            <p class="college-sub">Interactive 3D Lab Notebook · Split Phase, Capacitor Start &amp; Shaded Pole</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="team-pill">Lab Notebook · 3D</span>
+        </div>
+      </div>
+      <hr class="ink-rule" />
+    </header>
+
+    <!-- HERO HEADLINE (Caveat 600 + Yellow Highlighter behind "motor start?") -->
+    <section class="hero-section">
+      <div class="hero-text">
+        <h1 class="main-headline">
+          How does a 1-phase <span class="hl-swipe">motor start?</span>
+        </h1>
+        <p class="hero-subtitle">
+          Starting methods of single-phase induction motors: split phase, capacitor start &amp; shaded pole — tap a tab and <strong>hit start</strong> to watch the 3D fields and rotor in action.
+        </p>
+      </div>
+
+      <!-- Quick Equation Strip mirroring poster top formula -->
+      <div class="formula-strip" aria-label="Double revolving field summary">
+        <div class="formula-chip">
+          <svg viewBox="0 0 64 28" width="56" height="24" class="mini-svg" aria-hidden="true">
+            <path d="M2 14 Q17 -4 32 14 T62 14" fill="none" stroke="currentColor" stroke-width="2.2" />
+          </svg>
+          <span class="note-lower">one pulsing field</span>
+        </div>
+        <span class="eq-op">=</span>
+        <div class="formula-chip">
+          <svg viewBox="0 0 28 28" width="24" height="24" class="mini-svg" aria-hidden="true">
+            <path d="M14 4 A10 10 0 1 1 5 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <polyline points="2,14 5,19 9,15" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="14" cy="14" r="2" fill="currentColor" />
+          </svg>
+          <span class="note-lower">forward</span>
+        </div>
+        <span class="eq-op">+</span>
+        <div class="formula-chip">
+          <svg viewBox="0 0 28 28" width="24" height="24" class="mini-svg" aria-hidden="true">
+            <path d="M14 4 A10 10 0 1 0 23 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round" />
+            <polyline points="26,14 23,19 19,15" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="14" cy="14" r="2" fill="currentColor" />
+          </svg>
+          <span class="note-lower">backward</span>
+        </div>
+        <span class="eq-op">=</span>
+        <div class="formula-chip formula-zero">
+          <span class="big-red-zero">0</span>
+          <span class="note-lower red-note">net start torque</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHOD TABS -->
+    <nav class="method-tabs" role="tablist" aria-label="Select motor simulation">
+      <button class="tab-btn is-active" role="tab" aria-selected="true" data-mode="problem">
+        <span class="tab-tag">0. The Problem</span>
+        <span class="tab-title">Why 1-phase hums</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-mode="split">
+        <span class="tab-tag">Fix 1 · ~30°</span>
+        <span class="tab-title">Split phase</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-mode="capacitor">
+        <span class="tab-tag">Fix 2 · ~90°</span>
+        <span class="tab-title">Capacitor start</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-mode="shaded">
+        <span class="tab-tag">Fix 3 · Lag flux</span>
+        <span class="tab-title">Shaded pole</span>
+      </button>
+    </nav>
+
+    <!-- MAIN INTERACTIVE 3D LAB WORKBENCH -->
+    <main class="lab-workbench">
+      <!-- LEFT / PRIMARY: 3D MOTOR STAGE -->
+      <section class="stage-card" aria-label="Interactive 3D motor simulation">
+        <div class="stage-topbar">
+          <div class="stage-heading">
+            <h2 id="mode-title" class="section-title red-underline">Why it only hums</h2>
+            <span id="mode-note" class="note-lower red-note">equal and opposite, so the rotor only hums</span>
+          </div>
+
+          <div class="camera-pills" role="group" aria-label="3D camera views">
+            <button type="button" class="pill-btn is-active" data-view="iso">3D View</button>
+            <button type="button" class="pill-btn" data-view="front">Air Gap</button>
+            <button type="button" class="pill-btn" data-view="top">Top</button>
+            <button type="button" class="pill-btn" id="btn-labels" aria-pressed="true">Labels</button>
+            <button type="button" class="pill-btn" id="btn-cutaway" aria-pressed="false">Cutaway</button>
+            <button type="button" class="pill-btn" id="btn-slowmo" aria-pressed="false">0.25× Slow</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="motor-canvas"></canvas>
+          <svg id="annotations-svg" class="annotations-svg" aria-hidden="true"></svg>
+          <div id="annotations-layer" class="annotations-layer" aria-hidden="true"></div>
+
+          <!-- Floating Live Telemetry & Phase Pill -->
+          <div class="hud-top-left">
+            <div class="hud-badge">
+              <span class="hud-label">Rotor Speed</span>
+              <span id="hud-rpm" class="hud-value">0 RPM</span>
+            </div>
+            <div class="hud-badge">
+              <span class="hud-label">Start Torque</span>
+              <span id="hud-torque" class="hud-value">0.0× FL</span>
+            </div>
+            <div class="hud-badge" id="hud-switch-box">
+              <span class="hud-label">Switch / Ring</span>
+              <span id="hud-switch" class="hud-value">Idle</span>
+            </div>
+          </div>
+
+          <!-- Floating margin annotation in Caveat lowercase -->
+          <div id="hud-callout" class="hud-callout note-lower red-note">
+            hit start below to energize the stator!
+          </div>
+
+          <!-- Drag hint -->
+          <div class="orbit-hint">Drag to orbit 3D · Scroll/pinch to zoom</div>
+        </div>
+
+        <!-- Primary Action Bar -->
+        <div class="stage-controls">
+          <button id="btn-start" type="button" class="btn-primary">
+            <span class="btn-dot" aria-hidden="true"></span>
+            <span id="btn-start-text">Hit Start</span>
+          </button>
+
+          <button id="btn-push" type="button" class="btn-secondary" title="Give the rotor an initial hand spin">
+            Push Rotor by Hand
+          </button>
+
+          <button id="btn-reset" type="button" class="btn-ghost">
+            Reset
+          </button>
+
+          <!-- Live Step-by-Step Timeline Pill -->
+          <div class="phase-tracker" id="phase-tracker">
+            <span class="phase-step is-now" data-step="idle">1. Standstill</span>
+            <span class="phase-arrow">→</span>
+            <span class="phase-step" data-step="starting">2. Starting push</span>
+            <span class="phase-arrow">→</span>
+            <span class="phase-step" data-step="running">3. Running</span>
+          </div>
+        </div>
+
+        <!-- Live Time-Domain Waveforms Scope -->
+        <div class="wave-panel" aria-label="Live motor current and flux waveforms">
+          <div class="wave-head">
+            <div class="wave-title-row">
+              <h3 class="panel-title">Live waveforms</h3>
+              <span id="wave-note" class="note-lower red-note">single AC wave only</span>
+            </div>
+            <div class="wave-legend">
+              <span class="legend-item"><i class="swatch swatch-ink"></i><span id="legend-primary">I_main</span></span>
+              <span class="legend-item"><i class="swatch swatch-red"></i><span id="legend-secondary">T_net (0)</span></span>
+            </div>
+          </div>
+          <div class="wave-canvas-wrap">
+            <canvas id="wave-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / COMPANION: CIRCUIT + PHASOR + TORQUE BAR (Lab Notebook Style) -->
+      <aside class="notebook-sidebar">
+        <!-- 1. Live Animated Circuit Schematic -->
+        <div class="side-panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Live circuit</h3>
+            <span id="circuit-note" class="note-lower red-note">single winding only</span>
+          </div>
+          <div class="svg-box">
+            <svg id="circuit-svg" viewBox="0 0 320 185" width="100%" height="100%" aria-label="Animated motor wiring schematic"></svg>
+          </div>
+        </div>
+
+        <!-- 2. Live Phasor & Field Vector Diagram -->
+        <div class="side-panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Phasor &amp; field split</h3>
+            <span id="phasor-angle-badge" class="angle-badge">α = 0°</span>
+          </div>
+          <div class="phasor-grid">
+            <svg id="phasor-svg" viewBox="0 0 155 130" width="155" height="130" aria-label="Current phasor diagram"></svg>
+            <div class="phasor-explain">
+              <p id="phasor-caption" class="body-compact">
+                Single pulsing field splits into equal forward and backward fields — zero net push at standstill.
+              </p>
+              <p id="phasor-handnote" class="note-lower red-note">
+                push rotor to break the tie!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Poster-Style Segmented Start Torque Bar + Application -->
+        <div class="side-panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Start torque</h3>
+            <span id="torque-range-label" class="torque-label-num">0×</span>
+          </div>
+
+          <div class="torque-bar-wrap" aria-label="Starting torque relative to full load">
+            <div class="torque-bar" id="torque-bar">
+              <div class="torque-seg" data-seg="1"><div class="torque-fill"></div></div>
+              <div class="torque-seg" data-seg="2"><div class="torque-fill"></div></div>
+              <div class="torque-seg" data-seg="3"><div class="torque-fill"></div></div>
+              <div class="torque-seg" data-seg="4"><div class="torque-fill"></div></div>
+            </div>
+            <div class="torque-needle" id="torque-needle" style="left: 0%"></div>
+          </div>
+          <div class="torque-scale">
+            <span>1× = full load</span>
+            <span>2×</span>
+            <span>3×</span>
+            <span>4×</span>
+          </div>
+
+          <div class="app-row">
+            <div id="app-icon" class="app-icon" aria-hidden="true"></div>
+            <div>
+              <p id="app-title" class="app-title">Needs manual spin</p>
+              <p id="app-sub" class="app-sub">Not self-starting on 1-phase AC alone</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. How It Works (3 Micro-Bullets, Minimal Text) -->
+        <div class="side-panel">
+          <div class="panel-head">
+            <h3 class="panel-title">What happens</h3>
+            <span class="note-lower">key steps</span>
+          </div>
+          <ol id="steps-list" class="micro-steps"></ol>
+        </div>
+      </aside>
+    </main>
+
+    <!-- SECTION 2: SAME PROBLEM, THREE FIXES! (Interactive Torque Race & Poster Matrix) -->
+    <section class="compare-section">
+      <div class="compare-head">
+        <div>
+          <h2 class="section-title red-underline">same problem, three fixes!</h2>
+          <p class="body-compact">Launch all three methods side-by-side to compare acceleration, phase split, and start torque.</p>
+        </div>
+        <button id="btn-race" type="button" class="btn-primary">
+          <span class="btn-dot" aria-hidden="true"></span>
+          <span id="btn-race-text">Start All 3 Fixes</span>
+        </button>
+      </div>
+
+      <div class="three-cards">
+        <!-- Split Phase Card -->
+        <article class="fix-card" data-jump="split">
+          <div class="fix-top">
+            <h3 class="section-title-sm">Split phase</h3>
+            <span class="note-lower red-note">thin wire</span>
+          </div>
+          <div class="mini-rotor-row">
+            <div class="mini-spinner" id="race-rotor-split" aria-hidden="true">
+              <div class="rotor-spoke"></div>
+              <div class="rotor-spoke r2"></div>
+            </div>
+            <div class="race-stats">
+              <div class="race-rpm"><span id="race-rpm-split">0</span> RPM</div>
+              <div class="race-status" id="race-status-split">Switch closed · 30° lead</div>
+            </div>
+          </div>
+          <div class="torque-bar static-bar">
+            <div class="torque-seg"><div class="torque-fill is-solid" style="width:100%"></div></div>
+            <div class="torque-seg"><div class="torque-fill is-range" style="width:100%"></div></div>
+            <div class="torque-seg"><div class="torque-fill" style="width:0%"></div></div>
+            <div class="torque-seg"><div class="torque-fill" style="width:0%"></div></div>
+          </div>
+          <div class="torque-scale"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+          <p class="card-meta"><strong>1.5 to 2×</strong> start torque · Fans, blowers (≤ 0.4 kW)</p>
+          <button type="button" class="card-link" data-jump="split">Inspect in 3D →</button>
+        </article>
+
+        <!-- Capacitor Start Card -->
+        <article class="fix-card" data-jump="capacitor">
+          <div class="fix-top">
+            <h3 class="section-title-sm">Capacitor start</h3>
+            <span class="note-lower red-note">capacitor (~90°)</span>
+          </div>
+          <div class="mini-rotor-row">
+            <div class="mini-spinner" id="race-rotor-capacitor" aria-hidden="true">
+              <div class="rotor-spoke"></div>
+              <div class="rotor-spoke r2"></div>
+            </div>
+            <div class="race-stats">
+              <div class="race-rpm"><span id="race-rpm-capacitor">0</span> RPM</div>
+              <div class="race-status" id="race-status-capacitor">Switch closed · ~90° lead</div>
+            </div>
+          </div>
+          <div class="torque-bar static-bar">
+            <div class="torque-seg"><div class="torque-fill is-solid" style="width:100%"></div></div>
+            <div class="torque-seg"><div class="torque-fill is-solid" style="width:100%"></div></div>
+            <div class="torque-seg"><div class="torque-fill is-solid" style="width:100%"></div></div>
+            <div class="torque-seg"><div class="torque-fill is-range" style="width:100%"></div></div>
+          </div>
+          <div class="torque-scale"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+          <p class="card-meta"><strong>3 to 4×</strong> start torque · Compressors, pumps (several kW)</p>
+          <button type="button" class="card-link" data-jump="capacitor">Inspect in 3D →</button>
+        </article>
+
+        <!-- Shaded Pole Card -->
+        <article class="fix-card" data-jump="shaded">
+          <div class="fix-top">
+            <h3 class="section-title-sm">Shaded pole</h3>
+            <span class="note-lower red-note">copper ring</span>
+          </div>
+          <div class="mini-rotor-row">
+            <div class="mini-spinner" id="race-rotor-shaded" aria-hidden="true">
+              <div class="rotor-spoke"></div>
+              <div class="rotor-spoke r2"></div>
+            </div>
+            <div class="race-stats">
+              <div class="race-rpm"><span id="race-rpm-shaded">0</span> RPM</div>
+              <div class="race-status" id="race-status-shaded">No switch · sweeping flux</div>
+            </div>
+          </div>
+          <div class="torque-bar static-bar">
+            <div class="torque-seg"><div class="torque-fill is-range" style="width:50%"></div></div>
+            <div class="torque-seg"><div class="torque-fill" style="width:0%"></div></div>
+            <div class="torque-seg"><div class="torque-fill" style="width:0%"></div></div>
+            <div class="torque-seg"><div class="torque-fill" style="width:0%"></div></div>
+          </div>
+          <div class="torque-scale"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+          <p class="card-meta"><strong>up to 0.5×</strong> start torque · Small fans, hoods (≤ 40 W)</p>
+          <button type="button" class="card-link" data-jump="shaded">Inspect in 3D →</button>
+        </article>
+      </div>
+
+      <!-- Clean Atkinson Hyperlegible Comparison Table (never Caveat for table data!) -->
+      <div class="table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Phase-Split Element</th>
+              <th>Phase Angle (α)</th>
+              <th>Start Torque</th>
+              <th>Centrifugal Switch</th>
+              <th>Typical Applications</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Split Phase</strong></td>
+              <td>High-resistance thin start winding</td>
+              <td>~30°</td>
+              <td>1.5× – 2.0× full load</td>
+              <td>Yes (opens at ~75% N<sub>s</sub>)</td>
+              <td>Fans, blowers (up to 0.4 kW)</td>
+            </tr>
+            <tr>
+              <td><strong>Capacitor Start</strong></td>
+              <td>Series capacitor + start winding</td>
+              <td>~90°</td>
+              <td>3.0× – 4.0× full load</td>
+              <td>Yes (opens at ~75% N<sub>s</sub>)</td>
+              <td>Compressors, pumps (up to several kW)</td>
+            </tr>
+            <tr>
+              <td><strong>Shaded Pole</strong></td>
+              <td>Copper shading ring on pole tip</td>
+              <td>Flux lag across pole</td>
+              <td>Up to 0.5× full load</td>
+              <td>No (always in circuit)</td>
+              <td>Small fans, cooker hoods (up to 40 W)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER (Poster Bottom Strip + Taped Note Card) -->
+    <footer class="notebook-footer">
+      <hr class="ink-rule" />
+      <div class="footer-inner">
+        <div>
+          <p class="footer-team">Voltron Motor Lab</p>
+          <p class="footer-dept">Interactive 3D Lab Notebook · Created by Pruthvi M (MIT License)</p>
+        </div>
+
+        <div class="qr-badge-card">
+          <span class="tape tape-tl" aria-hidden="true"></span>
+          <span class="tape tape-tr" aria-hidden="true"></span>
+          <span class="tape tape-bl" aria-hidden="true"></span>
+          <span class="tape tape-br" aria-hidden="true"></span>
+          <div class="qr-card-inner">
+            <span class="note-lower red-note">this gives the push!</span>
+            <p class="qr-card-sub">Design E · Lab Notebook Interactive</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
